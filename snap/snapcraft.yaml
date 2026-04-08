@@ -1,0 +1,27 @@
+name: mynote
+base: core22
+version: '1.0.0'
+summary: Simple CLI note-taking tool
+description: |
+  A simple bash script to manage quick notes via terminal.
+  Supports adding, listing, deleting, searching and tagging notes.
+grade: stable
+confinement: strict
+license: MIT
+icon: snap/gui/icon.png
+
+apps:
+  mynote:
+    command: bin/note
+    plugs: [home]
+
+parts:
+  mynote:
+    plugin: dump
+    source: https://github.com/Atoryx1s/mynote.git
+    source-type: git
+    organize:
+      note: bin/note
+    override-build: |
+      snapcraftctl build
+      chmod +x $SNAPCRAFT_PART_INSTALL/bin/note 
