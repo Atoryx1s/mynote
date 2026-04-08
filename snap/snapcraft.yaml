@@ -8,7 +8,6 @@ description: |
 grade: stable
 confinement: strict
 license: MIT
-icon: snap/gui/icon.png
 
 apps:
   mynote:
