@@ -1,6 +1,6 @@
 name: mynote
 base: core22
-version: '1.0.0'
+version: '1.0.1'
 summary: Simple CLI note-taking tool
 description: |
   A simple bash script to manage quick notes via terminal.

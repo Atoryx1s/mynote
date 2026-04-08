@@ -1,5 +1,5 @@
 #!/bin/bash
-VERSION=1.0.0
+VERSION=1.0.1
 readonly NOTES_FILE="${SNAP_USER_DATA:-$HOME}/.my_notes.txt"
 touch "$NOTES_FILE"
 
@@ -34,17 +34,17 @@ case "$1" in
         fi
         ;;
     -h|--help)
-	    echo "Usage: mynote [text]"
-            echo "Arguments:"
-            echo "-v --version"
-            echo "-l --list"
-            echo "-d --delete N(number)"
-            echo "-s --search term"
-	    echo "-t, --tag (find note with tag), -tg (create tag)"
-	    echo "-e --edit N (in editor)"
-	    echo "-r --replace N text (without opening the editor)"
-	    echo "-h, --help"
-	    ;;
+        echo "Usage: mynote [text]"
+        echo "Arguments:"
+        echo "  -v, --version  Show version"
+        echo "  -l, --list     List all notes"
+        echo "  -d, --delete N Delete note by number"
+        echo "  -s, --search   Search notes"
+        echo "  -t, --tag      Find notes by tag"
+        echo "  -tg            Add tag when creating note"
+        echo "  -e, --edit N   Edit note in editor"
+        echo "  -r, --replace  Replace note text"
+        ;;
     -s|--search)
         if [[ -z "$2" ]]; then
             echo "Error: Enter a search term."
@@ -75,52 +75,42 @@ case "$1" in
         if [[ -z "$2" ]]; then
             echo "Error: Enter the note number to edit."
         else
-            line=$(sed -n "${2}p" "$NOTES_FILE")
-            if [[ -z "$line" ]]; then
-                echo "Error: Note №$2 not found."
+            total=$(wc -l < "$NOTES_FILE")
+            if ! [[ "$2" =~ ^[0-9]+$ ]] || [[ "$2" -lt 1 || "$2" -gt "$total" ]]; then
+                 echo "Error: Invalid note number."
             else
+                line=$(sed -n "${2}p" "$NOTES_FILE")
                 echo "Editing note №$2:"
                 echo "  Current: $line"
                 note_text=$(echo "$line" | sed 's/^[0-9-]* [0-9:]* - //')
                 tmpfile=$(mktemp /tmp/note_XXXXXX)
-		trap 'rm -f "$tmpfile"' EXIT INT TERM
+		        trap 'rm -f "$tmpfile"' EXIT INT TERM
                 echo "$note_text" > "$tmpfile"
                 ${EDITOR:-vim} "$tmpfile"
                 new_text=$(cat "$tmpfile" | tr -d '\n')
-                rm "$tmpfile"
                 new_line="$(date '+%Y-%m-%d %H:%M') - $new_text"
                 new_line_escaped=$(printf '%s\n' "$new_line" | sed 's/[&/\|]/\\&/g')
-		total=$(wc -l < "$NOTES_FILE")
-		if ! [[ "$2" =~ ^[0-9]+$ ]]; then
-			echo "Error: '$2' is not a valid number."
-		elif [[ "$2" -lt 1 || "$2" -gt "$total" ]]; then
-			echo "Error: Invalid value. Note №$2 does not exist (total: $total)."
-		fi
-		sed -i "${num}s|.*|$new_line_escaped|" "$NOTES_FILE"
+                sed -i "${2}s|.*|$new_line_escaped|" "$NOTES_FILE"
                 echo "Note №$2 has been updated."
             fi
         fi
         ;;
     -r|--replace)
         if [[ -z "$2" || -z "$3" ]]; then
-            echo "Error: Usage: note -r <number> <new text>"
+            echo "Error: Usage: mynote -r <number> <new text>"
         else
             num="$2"
-            shift 2
-            new_text="$*"
-            line=$(sed -n "${num}p" "$NOTES_FILE")
-            if [[ -z "$line" ]]; then
-                echo "Error: Note №$num not found."
+            total=$(wc -l < "$NOTES_FILE")
+            if ! [[ "$num" =~ ^[0-9]+$ ]]; then
+                echo "Error: '$num' is not a valid number."
+            elif [[ "$num" -lt 1 || "$num" -gt "$total" ]]; then
+                echo "Error: Note №$num does not exist (total: $total)."
             else
+                shift 2
+                new_text="$*"
                 new_line="$(date '+%Y-%m-%d %H:%M') - $new_text"
                 new_line_escaped=$(printf '%s\n' "$new_line" | sed 's/[&/\|]/\\&/g')
-		total=$(wc -l < "$NOTES_FILE")
-		if ! [[ "$2" =~ ^[0-9]+$ ]]; then
-			echo "Error: '$2' is not a valid number."
-		elif [[ "$2" -lt 1 || "$2" -gt "$total" ]]; then
-			echo "Error: Invalid value. Note №$2 does not exist (total: $total)."
-		fi
-		sed -i "${num}s|.*|$new_line_escaped|" "$NOTES_FILE"
+                sed -i "${num}s|.*|$new_line_escaped|" "$NOTES_FILE"
                 echo "Note №$num has been replaced."
             fi
         fi
@@ -132,7 +122,7 @@ case "$1" in
             note_text=""
             tags=""
             while [[ $# -gt 0 ]]; do
-		    if [[ "$1" == "-tg" && -n "$2" ]]; then
+                if [[ "$1" == "-tg" && -n "$2" ]]; then
                     tags="$tags #$2"
                     shift 2
                 else
