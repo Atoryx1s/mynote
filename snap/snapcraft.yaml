@@ -5,6 +5,7 @@ summary: Simple CLI note-taking tool
 description: |
   A simple bash script to manage quick notes via terminal.
   Supports adding, listing, deleting, searching and tagging notes.
+
 grade: stable
 confinement: strict
 license: MIT
@@ -22,5 +23,5 @@ parts:
     organize:
       note: bin/note
     override-build: |
-      snapcraftctl build
-      chmod +x $SNAPCRAFT_PART_INSTALL/bin/note 
+      craftctl default
+      chmod +x note  
