@@ -9,6 +9,12 @@ description: |
 grade: stable
 confinement: strict
 license: MIT
+title: MyNote
+contact: nazaradamenko161@gmail.com
+source-code: https://github.com/Atoryx1s/mynote
+issues: https://github.com/Atoryx1s/mynote/issues
+donation: https://buymeacoffee.com/atoryx
+website: https://github.com/Atoryx1s/mynote
 
 apps:
   mynote:

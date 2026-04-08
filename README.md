@@ -39,3 +39,5 @@ mynote -v
 ### Contact and Contribution
 If you have ideas on how to improve MyNote, create an Issue or submit a Pull Request in this repository!
 ### Author: Nazar Adamenko/Atoryx1s
+
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Donate-yellow?style=for-the-badge&logo=buy-me-a-coffee)](https://buymeacoffee.com/atoryx)
