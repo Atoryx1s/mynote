@@ -12,16 +12,15 @@ license: MIT
 
 apps:
   mynote:
-    command: bin/note
+    command: bin/mynote
     plugs: [home]
 
 parts:
   mynote:
-    plugin: dump
+    plugin: nil
     source: https://github.com/Atoryx1s/mynote.git
     source-type: git
-    organize:
-      note: bin/note
     override-build: |
-      craftctl default
-      chmod +x note  
+      mkdir -p $CRAFT_PART_INSTALL/bin
+      cp note.sh $CRAFT_PART_INSTALL/bin/mynote
+      chmod +x $CRAFT_PART_INSTALL/bin/mynote
